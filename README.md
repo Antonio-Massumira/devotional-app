@@ -1,4 +1,4 @@
-# Devocional Diário — AD Ministério Laulane
+# Devocional Diário — IEAD Ministério Laulane
 
 Aplicação **Next.js + React + Tailwind + Supabase** para publicação de devocionais diários da Igreja Evangélica Assembleia de Deus Ministério Laulane.
 
