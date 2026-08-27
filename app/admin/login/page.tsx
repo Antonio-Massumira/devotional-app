@@ -1,7 +1,10 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Mail, Lock } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TextField } from "@/components/ui/field";
@@ -12,6 +15,7 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -26,6 +30,7 @@ export default function AdminLoginPage() {
         setErrorMessage("Supabase não configurado. Verifique as variáveis de ambiente.");
         return;
       }
+
       const { error } = await supabase.auth.signInWithPassword({ email, password });
 
       if (error) {
@@ -45,11 +50,26 @@ export default function AdminLoginPage() {
   const unauthorizedError = searchParams.get("error") === "unauthorized";
 
   return (
-    <div className="w-full max-w-lg mx-auto">
-      <Card className="space-y-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-church-accent">Administração</p>
-          <h2 className="text-2xl font-bold text-church-primary">Entrar</h2>
+     <div className="min-h-[8vh] w-full flex items-center justify-center px-4 sm:px-6 lg:px-8 py-0">
+  <Card className="w-full max-w-md space-y-2 rounded-2xl border border-church-primary/10 shadow-lg">
+        {/* Logo / Foto centralizada */}
+        <div className="flex justify-center">
+          <Image
+            src="/images/IEADLOGIN.png"
+            alt="Assembleia de Deus Ministério Laulane"
+            width={360}
+            height={250}
+            className="h-auto w-full max-w-[320px] object-contain"
+            priority
+          />
+        </div>
+
+        {/* Título */}
+        <div className="text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-church-accent">
+            Administração
+          </p>
+
           <p className="mt-2 text-sm text-church-text">
             Acesso restrito aos administradores da igreja.
           </p>
@@ -61,23 +81,39 @@ export default function AdminLoginPage() {
           </p>
         )}
 
-        {errorMessage && <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{errorMessage}</p>}
+        {errorMessage && (
+          <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+            {errorMessage}
+          </p>
+        )}
 
         <form className="space-y-3" onSubmit={handleSubmit}>
-          <TextField
-            label="E-mail"
-            type="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-          <TextField
-            label="Senha"
-            type="password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
+          {/* E-mail com ícone */}
+          <div className="relative">
+            <Mail className="pointer-events-none absolute left-3 top-[38px] h-4 w-4 text-church-primary/60" />
+            <TextField
+              label="E-mail"
+              type="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className="pl-9"
+            />
+          </div>
+
+          {/* Senha com ícone */}
+          <div className="relative">
+            <Lock className="pointer-events-none absolute left-3 top-[38px] h-4 w-4 text-church-primary/60" />
+            <TextField
+              label="Senha"
+              type="password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className="pl-9"
+            />
+          </div>
+
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? "Entrando..." : "Entrar"}
           </Button>

@@ -4,7 +4,7 @@ import { Header } from "@/components/ui/header";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Devocional Diário | AD Ministério Laulane",
+  title: "Devocional Diário | IEAD Ministério Laulane",
   description:
     "Aplicação de devocional diário da Igreja Evangélica Assembleia de Deus Ministério Laulane.",
 };
