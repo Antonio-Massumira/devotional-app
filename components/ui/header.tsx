@@ -4,7 +4,6 @@ import Image from "next/image";
 const links = [
   { href: "/", label: "Hoje" },
   { href: "/arquivo", label: "Arquivo" },
-  { href: "/admin", label: "Admin" },
 ];
 
 export function Header() {
