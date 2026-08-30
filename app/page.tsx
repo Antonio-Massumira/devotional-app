@@ -1,7 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/date";
-import { AudioPlayer } from "@/components/audio-player";
 import { ExportDevotionalImage } from "@/components/export-devotional-image";
 
 export default async function HomePage() {
@@ -10,7 +9,6 @@ export default async function HomePage() {
   if (!supabase) {
     return (
       <div className="w-full">
-        <AudioPlayer />
         <Card>
           <h2 className="text-xl font-bold text-church-primary">Devocional do dia</h2>
           <p className="mt-3 text-sm text-red-700">
@@ -33,7 +31,6 @@ export default async function HomePage() {
   if (error) {
     return (
       <div className="w-full">
-        <AudioPlayer />
         <Card>
           <h2 className="text-xl font-bold text-church-primary">Devocional do dia</h2>
           <p className="mt-3 text-sm text-red-700">
@@ -47,7 +44,6 @@ export default async function HomePage() {
   if (!data) {
     return (
       <div className="w-full">
-        <AudioPlayer />
         <Card>
           <h2 className="text-xl font-bold text-church-primary">Devocional do dia</h2>
           <p className="mt-3 text-sm text-church-text">
@@ -60,7 +56,6 @@ export default async function HomePage() {
 
   return (
     <div className="w-full">
-      <AudioPlayer />
       <Card className="space-y-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-church-accent">Devocional do dia</p>
@@ -88,12 +83,12 @@ export default async function HomePage() {
 
       <ExportDevotionalImage
         devotional={{
-        title: data.title,
-        verse: data.verse,
-        reflection: data.reflection,
-        prayer: data.prayer,
-        publishedAtText: `Publicado em ${formatDate(data.published_at ?? data.created_at)}`,
-      }}
+          title: data.title,
+          verse: data.verse,
+          reflection: data.reflection,
+          prayer: data.prayer,
+          publishedAtText: `Publicado em ${formatDate(data.published_at ?? data.created_at)}`,
+        }}
       />
     </div>
   );
