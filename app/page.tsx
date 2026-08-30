@@ -9,7 +9,6 @@ export default async function HomePage() {
   if (!supabase) {
     return (
       <div className="w-full">
-        <AudioPlayer />
         <Card>
           <h2 className="text-xl font-bold text-church-primary">Devocional do dia</h2>
           <p className="mt-3 text-sm text-red-700">
