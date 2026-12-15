@@ -34,8 +34,10 @@ export function ExportDevotionalImage({ devotional }: Props) {
     "$1\n\n",
   );
 
-  // Mantém a oração em fluxo contínuo para evitar grandes espaços entre frases.
-  const prayerText = normalizeText(devotional.prayer).replace(/\s*\n+\s*/g, " ");
+  const prayerText = normalizeText(devotional.prayer).replace(
+    /\s*\n+\s*/g,
+    " ",
+  );
 
   const reflectionParagraphs = reflectionText
     .split(/\n+/)
@@ -46,6 +48,13 @@ export function ExportDevotionalImage({ devotional }: Props) {
     (total, paragraph) => total + paragraph.length,
     0,
   );
+
+  const reflectionFontSize =
+    totalReflectionLength > 1100
+      ? "text-[20px]"
+      : totalReflectionLength > 850
+        ? "text-[21px]"
+        : "text-[23px]";
 
   let splitIndex = 0;
   let leftColumnLength = 0;
@@ -104,14 +113,14 @@ export function ExportDevotionalImage({ devotional }: Props) {
               <div
                 ref={exportRef}
                 style={{ width: EXPORT_WIDTH, height: EXPORT_HEIGHT }}
-                className="relative flex flex-col gap-3 overflow-hidden bg-[#f7faff] px-10 pb-3 pt-5 text-[#071f5b]"
+                className="relative flex flex-col gap-2 overflow-hidden bg-[#f7faff] px-10 pb-3 pt-5 text-[#071f5b]"
               >
                 {/* Fundo decorativo */}
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_100%_0%,#dceaff_0%,transparent_38%),linear-gradient(120deg,#eaf4ff,#fff_42%,#edf5ff)]" />
                 <div className="pointer-events-none absolute -left-36 -top-44 h-[360px] w-[760px] -rotate-12 rounded-full border-[18px] border-[#ff6900]" />
                 <div className="pointer-events-none absolute -bottom-64 -right-36 h-[360px] w-[900px] rotate-[-12deg] rounded-full border-[24px] border-[#ff6900]" />
 
-                <header className="relative flex h-[185px] shrink-0 items-center justify-center">
+                <header className="relative flex h-[165px] shrink-0 items-center justify-center">
                   <img
                     src="/images/IEADLOGIN.png"
                     alt="Igreja Evangélica Assembleia de Deus — Ministério Laulane"
@@ -137,25 +146,26 @@ export function ExportDevotionalImage({ devotional }: Props) {
                   </div>
                 </header>
 
-                <section className="relative flex h-[112px] shrink-0 items-center justify-center rounded-[28px] border-[3px] border-[#ff7900] bg-[#fff0ce] px-12 text-center">
-                  <p className="text-[27px] font-bold italic leading-tight">
+                <section className="relative flex h-[100px] shrink-0 items-center justify-center rounded-[28px] border-[3px] border-[#ff7900] bg-[#fff0ce] px-12 text-center">
+                  <p className="text-[25px] font-bold italic leading-[1.12]">
                     “{devotional.verse}”
                   </p>
                 </section>
 
-                <main className="relative grid min-h-0 flex-1 grid-cols-2 gap-9 overflow-hidden px-2 py-1">
+                <main className="relative grid min-h-0 flex-1 grid-cols-2 gap-8 overflow-hidden px-2 py-1">
                   {reflectionColumns.map((paragraphs, columnIndex) => (
                     <section
                       key={columnIndex}
-                      className={`overflow-hidden text-[23px] font-semibold leading-[1.16] ${
+                      className={`overflow-hidden ${reflectionFontSize} font-semibold leading-[1.12] ${
                         columnIndex === 0
                           ? "pr-5"
                           : "border-l-[4px] border-[#ff7900] pl-9"
                       }`}
                     >
                       <h2 className="sr-only">Reflexão</h2>
+
                       {paragraphs.map((paragraph, index) => (
-                        <p key={index} className="mb-3">
+                        <p key={index} className="mb-2">
                           {paragraph}
                         </p>
                       ))}
@@ -163,17 +173,17 @@ export function ExportDevotionalImage({ devotional }: Props) {
                   ))}
                 </main>
 
-                <section className="relative flex h-[136px] shrink-0 items-center gap-7 overflow-hidden rounded-[34px] bg-[#08245e] px-7 py-4 text-white">
-                  <div className="flex h-[82px] shrink-0 items-center rounded-[24px] bg-[#ff7900] px-7 text-[30px] font-extrabold uppercase">
+                <section className="relative flex h-[128px] shrink-0 items-center gap-6 overflow-hidden rounded-[34px] bg-[#08245e] px-7 py-3 text-white">
+                  <div className="flex h-[76px] shrink-0 items-center rounded-[24px] bg-[#ff7900] px-7 text-[27px] font-extrabold uppercase">
                     <span aria-hidden="true" className="mr-3">
                       🙏
                     </span>
                     Oração
                   </div>
 
-                  <div className="h-[96px] w-1 shrink-0 bg-white" />
+                  <div className="h-[88px] w-1 shrink-0 bg-white" />
 
-                  <p className="min-w-0 flex-1 text-[19px] font-semibold leading-[1.2] text-white">
+                  <p className="min-w-0 flex-1 text-[17px] font-semibold leading-[1.12] text-white">
                     {prayerText}
                   </p>
                 </section>
