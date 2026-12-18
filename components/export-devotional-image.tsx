@@ -68,9 +68,9 @@ export function ExportDevotionalImage({ devotional }: Props) {
 
   useLayoutEffect(() => {
     const fits = [
-      fitText(titleRef.current, 40, 24),
+      fitText(titleRef.current, 46, 24),
       fitText(verseRef.current, 27, 17),
-      fitText(reflectionRef.current, 27, 15),
+      fitText(reflectionRef.current, 40, 15),
       fitText(prayerRef.current, 22, 14),
     ].every(Boolean);
 
@@ -158,7 +158,7 @@ export function ExportDevotionalImage({ devotional }: Props) {
 
                     <h1
                       ref={titleRef}
-                      className="flex h-[80px] w-full shrink-0 items-center justify-center overflow-hidden px-3 text-[40px] font-extrabold leading-[1.05]"
+                      className="flex h-[80px] w-full shrink-0 items-center justify-center overflow-hidden px-3 text-[46px] font-extrabold leading-[1.05]"
                     >
                       {devotional.title}
                     </h1>
@@ -181,7 +181,7 @@ export function ExportDevotionalImage({ devotional }: Props) {
                 <main className="relative min-h-0 flex-1 overflow-hidden px-1 py-2">
                   <section
                     ref={reflectionRef}
-                    className="flex h-full flex-col justify-between overflow-hidden text-[27px] font-semibold leading-[1.18]"
+                    className="flex h-full flex-col justify-between overflow-hidden text-[40px] font-semibold leading-[1.18]"
                   >
                     <h2 className="sr-only">Reflexão</h2>
 
