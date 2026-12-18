@@ -18,6 +18,21 @@ type Props = {
 const EXPORT_WIDTH = 1080;
 const EXPORT_HEIGHT = 1350;
 
+function normalizeText(text: string) {
+  return text
+    .replace(/\r\n/g, "\n")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function splitParagraphs(text: string) {
+  return normalizeText(text)
+    .split(/\n{2,}/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+}
+
 function fitText(
   element: HTMLElement | null,
   maxFontSize: number,
@@ -43,33 +58,17 @@ export function ExportDevotionalImage({ devotional }: Props) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const verseRef = useRef<HTMLParagraphElement>(null);
   const reflectionRef = useRef<HTMLElement>(null);
-  const prayerRef = useRef<HTMLParagraphElement>(null);
+  const prayerRef = useRef<HTMLDivElement>(null);
 
   const [isExporting, setIsExporting] = useState(false);
   const [textDoesNotFit, setTextDoesNotFit] = useState(false);
 
-  const normalizeText = (text: string) =>
-    text
-      .replace(/\r\n/g, "\n")
-      .replace(/[ \t]+/g, " ")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
-
-  const reflectionText = normalizeText(devotional.reflection);
-
-  const reflectionParagraphs = reflectionText
-    .split(/\n+/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
-
-  const prayerText = normalizeText(devotional.prayer).replace(
-    /\s*\n+\s*/g,
-    " ",
-  );
+  const reflectionParagraphs = splitParagraphs(devotional.reflection);
+  const prayerParagraphs = splitParagraphs(devotional.prayer);
 
   useLayoutEffect(() => {
     const fits = [
-      fitText(titleRef.current, 46, 24),
+      fitText(titleRef.current, 40, 24),
       fitText(verseRef.current, 27, 17),
       fitText(reflectionRef.current, 27, 15),
       fitText(prayerRef.current, 22, 14),
@@ -81,8 +80,6 @@ export function ExportDevotionalImage({ devotional }: Props) {
     devotional.verse,
     devotional.reflection,
     devotional.prayer,
-    reflectionText,
-    prayerText,
   ]);
 
   const handleExport = async () => {
@@ -184,14 +181,14 @@ export function ExportDevotionalImage({ devotional }: Props) {
                 <main className="relative min-h-0 flex-1 overflow-hidden px-1 py-2">
                   <section
                     ref={reflectionRef}
-                    className="h-full overflow-hidden text-[27px] font-semibold leading-[1.18]"
+                    className="flex h-full flex-col justify-between overflow-hidden text-[27px] font-semibold leading-[1.18]"
                   >
                     <h2 className="sr-only">Reflexão</h2>
 
                     {reflectionParagraphs.map((paragraph, index) => (
                       <p
                         key={index}
-                        className="mb-2"
+                        className="shrink-0 whitespace-pre-line"
                         style={{ textAlign: "justify" }}
                       >
                         {paragraph}
@@ -210,13 +207,17 @@ export function ExportDevotionalImage({ devotional }: Props) {
 
                   <div className="h-[110px] w-1 shrink-0 bg-white" />
 
-                  <p
+                  <div
                     ref={prayerRef}
-                    className="max-h-full min-h-0 min-w-0 flex-1 self-stretch overflow-hidden text-[22px] font-semibold leading-[1.15] text-white"
+                    className="flex min-h-0 min-w-0 flex-1 self-stretch flex-col justify-center overflow-hidden text-[22px] font-semibold leading-[1.15] text-white"
                     style={{ textAlign: "justify" }}
                   >
-                    {prayerText}
-                  </p>
+                    {prayerParagraphs.map((paragraph, index) => (
+                      <p key={index} className="whitespace-pre-line">
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
                 </section>
 
                 <footer className="relative flex h-[38px] shrink-0 items-center justify-center gap-4 text-center text-[16px] font-extrabold uppercase">
