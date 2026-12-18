@@ -71,7 +71,7 @@ export function ExportDevotionalImage({ devotional }: Props) {
     const fits = [
       fitText(titleRef.current, 46, 24),
       fitText(verseRef.current, 27, 17),
-      fitText(reflectionRef.current, 25, 15),
+      fitText(reflectionRef.current, 27, 15),
       fitText(prayerRef.current, 25, 14),
     ].every(Boolean);
 
@@ -184,7 +184,7 @@ export function ExportDevotionalImage({ devotional }: Props) {
                 <main className="relative min-h-0 flex-1 overflow-hidden px-1 py-2">
                   <section
                     ref={reflectionRef}
-                    className="h-full overflow-hidden text-[25px] font-semibold leading-[1.18]"
+                    className="h-full overflow-hidden text-[27px] font-semibold leading-[1.18]"
                   >
                     <h2 className="sr-only">Reflexão</h2>
 
