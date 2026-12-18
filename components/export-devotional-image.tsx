@@ -72,7 +72,7 @@ export function ExportDevotionalImage({ devotional }: Props) {
       fitText(titleRef.current, 46, 24),
       fitText(verseRef.current, 27, 17),
       fitText(reflectionRef.current, 27, 15),
-      fitText(prayerRef.current, 25, 14),
+      fitText(prayerRef.current, 22, 14),
     ].every(Boolean);
 
     setTextDoesNotFit(!fits);
@@ -161,7 +161,7 @@ export function ExportDevotionalImage({ devotional }: Props) {
 
                     <h1
                       ref={titleRef}
-                      className="flex h-[80px] w-full shrink-0 items-center justify-center overflow-hidden px-3 text-[46px] font-extrabold leading-[1.05]"
+                      className="flex h-[80px] w-full shrink-0 items-center justify-center overflow-hidden px-3 text-[40px] font-extrabold leading-[1.05]"
                     >
                       {devotional.title}
                     </h1>
@@ -200,7 +200,7 @@ export function ExportDevotionalImage({ devotional }: Props) {
                   </section>
                 </main>
 
-                <section className="relative flex h-[170px] shrink-0 items-center gap-4 overflow-hidden rounded-[30px] bg-[#08245e] px-5 py-4 text-white">
+                <section className="relative flex h-[200px] shrink-0 items-center gap-4 overflow-hidden rounded-[30px] bg-[#08245e] px-5 py-4 text-white">
                   <div className="flex h-[88px] shrink-0 items-center rounded-[24px] bg-[#ff7900] px-6 text-[25px] font-extrabold uppercase">
                     <span aria-hidden="true" className="mr-3">
                       🙏
@@ -212,7 +212,7 @@ export function ExportDevotionalImage({ devotional }: Props) {
 
                   <p
                     ref={prayerRef}
-                    className="max-h-full min-w-0 flex-1 overflow-hidden text-[25px] font-semibold leading-[1.15] text-white"
+                    className="max-h-full min-h-0 min-w-0 flex-1 self-stretch overflow-hidden text-[22px] font-semibold leading-[1.15] text-white"
                     style={{ textAlign: "justify" }}
                   >
                     {prayerText}
