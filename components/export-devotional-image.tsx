@@ -133,7 +133,11 @@ export function ExportDevotionalImage({ devotional }: Props) {
             <div style={{ width: EXPORT_WIDTH, height: EXPORT_HEIGHT }}>
               <div
                 ref={exportRef}
-                style={{ width: EXPORT_WIDTH, height: EXPORT_HEIGHT }}
+                style={{
+                  width: EXPORT_WIDTH,
+                  height: EXPORT_HEIGHT,
+                  fontFamily: '"Times New Roman", Times, Georgia, serif',
+                }}
                 className="relative flex flex-col gap-2 overflow-hidden bg-[#f7faff] px-8 pb-4 pt-5 text-[#071f5b]"
               >
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_100%_0%,#dceaff_0%,transparent_38%),linear-gradient(120deg,#eaf4ff,#fff_42%,#edf5ff)]" />
@@ -174,7 +178,7 @@ export function ExportDevotionalImage({ devotional }: Props) {
                     ref={verseRef}
                     className="max-h-full overflow-hidden text-[27px] font-bold italic leading-[1.12]"
                   >
-                    “{devotional.verse}”
+                    {devotional.verse}
                   </p>
                 </section>
 
