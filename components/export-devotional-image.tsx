@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { toPng } from "html-to-image";
 
 type DevotionalData = {
@@ -15,12 +15,38 @@ type Props = {
   devotional: DevotionalData;
 };
 
-const EXPORT_WIDTH = 1680;
-const EXPORT_HEIGHT = 945;
+const EXPORT_WIDTH = 1080;
+const EXPORT_HEIGHT = 1350;
+
+function fitText(
+  element: HTMLElement | null,
+  maxFontSize: number,
+  minFontSize: number,
+) {
+  if (!element) return false;
+
+  for (let fontSize = maxFontSize; fontSize >= minFontSize; fontSize -= 1) {
+    element.style.fontSize = `${fontSize}px`;
+
+    const fits =
+      element.scrollHeight <= element.clientHeight + 1 &&
+      element.scrollWidth <= element.clientWidth + 1;
+
+    if (fits) return true;
+  }
+
+  return false;
+}
 
 export function ExportDevotionalImage({ devotional }: Props) {
   const exportRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const verseRef = useRef<HTMLParagraphElement>(null);
+  const reflectionRef = useRef<HTMLElement>(null);
+  const prayerRef = useRef<HTMLParagraphElement>(null);
+
   const [isExporting, setIsExporting] = useState(false);
+  const [textDoesNotFit, setTextDoesNotFit] = useState(false);
 
   const normalizeText = (text: string) =>
     text
@@ -29,58 +55,45 @@ export function ExportDevotionalImage({ devotional }: Props) {
       .replace(/\n{3,}/g, "\n\n")
       .trim();
 
-  const reflectionText = normalizeText(devotional.reflection).replace(
-    /([.!?])\s+(?=[A-ZÁÀÂÃÉÊÍÓÔÕÚÇ])/g,
-    "$1\n\n",
-  );
-
-  const prayerText = normalizeText(devotional.prayer).replace(
-    /\s*\n+\s*/g,
-    " ",
-  );
+  const reflectionText = normalizeText(devotional.reflection);
 
   const reflectionParagraphs = reflectionText
     .split(/\n+/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
 
-  const totalReflectionLength = reflectionParagraphs.reduce(
-    (total, paragraph) => total + paragraph.length,
-    0,
+  const prayerText = normalizeText(devotional.prayer).replace(
+    /\s*\n+\s*/g,
+    " ",
   );
 
-  const reflectionFontSize =
-    totalReflectionLength > 1100
-      ? "text-[20px]"
-      : totalReflectionLength > 850
-        ? "text-[21px]"
-        : "text-[23px]";
+  useLayoutEffect(() => {
+    const fits = [
+      fitText(titleRef.current, 46, 24),
+      fitText(verseRef.current, 27, 17),
+      fitText(reflectionRef.current, 25, 15),
+      fitText(prayerRef.current, 25, 14),
+    ].every(Boolean);
 
-  let splitIndex = 0;
-  let leftColumnLength = 0;
-
-  while (
-    splitIndex < reflectionParagraphs.length - 1 &&
-    leftColumnLength < totalReflectionLength / 2
-  ) {
-    leftColumnLength += reflectionParagraphs[splitIndex].length;
-    splitIndex += 1;
-  }
-
-  const reflectionColumns = [
-    reflectionParagraphs.slice(0, splitIndex),
-    reflectionParagraphs.slice(splitIndex),
-  ];
+    setTextDoesNotFit(!fits);
+  }, [
+    devotional.title,
+    devotional.verse,
+    devotional.reflection,
+    devotional.prayer,
+    reflectionText,
+    prayerText,
+  ]);
 
   const handleExport = async () => {
-    if (!exportRef.current) return;
+    if (!exportRef.current || textDoesNotFit) return;
 
     try {
       setIsExporting(true);
 
       const dataUrl = await toPng(exportRef.current, {
         cacheBust: true,
-        pixelRatio: 2,
+        pixelRatio: 1,
         backgroundColor: "#f7faff",
       });
 
@@ -100,98 +113,118 @@ export function ExportDevotionalImage({ devotional }: Props) {
     <div className="mt-3 space-y-4">
       <button
         onClick={handleExport}
-        disabled={isExporting}
-        className="rounded-md bg-[#0b2c73] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+        disabled={isExporting || textDoesNotFit}
+        className="rounded-md bg-[#0b2c73] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {isExporting ? "Gerando imagem..." : "Exportar imagem do devocional"}
+        {isExporting
+          ? "Gerando imagem..."
+          : textDoesNotFit
+            ? "Reduza o texto para exportar"
+            : "Exportar imagem do devocional"}
       </button>
+
+      {textDoesNotFit && (
+        <p role="alert" className="text-sm text-red-700">
+          Um ou mais textos são longos demais para caber na imagem sem cortes.
+          Reduza o conteúdo para exportar.
+        </p>
+      )}
 
       <div className="rounded-xl border border-[#dbe3f1] bg-white p-3">
         <div className="w-full overflow-hidden rounded-lg bg-[#f4f7ff] p-3">
-          <div className="origin-top-left scale-[0.2] sm:scale-[0.24] md:scale-[0.38] lg:scale-[0.58] xl:scale-[0.78]">
+          <div className="origin-top-left scale-[0.2] sm:scale-[0.24] md:scale-[0.38] lg:scale-[0.58] xl:scale-[0.72]">
             <div style={{ width: EXPORT_WIDTH, height: EXPORT_HEIGHT }}>
               <div
                 ref={exportRef}
                 style={{ width: EXPORT_WIDTH, height: EXPORT_HEIGHT }}
-                className="relative flex flex-col gap-2 overflow-hidden bg-[#f7faff] px-10 pb-3 pt-5 text-[#071f5b]"
+                className="relative flex flex-col gap-2 overflow-hidden bg-[#f7faff] px-8 pb-4 pt-5 text-[#071f5b]"
               >
-                {/* Fundo decorativo */}
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_100%_0%,#dceaff_0%,transparent_38%),linear-gradient(120deg,#eaf4ff,#fff_42%,#edf5ff)]" />
                 <div className="pointer-events-none absolute -left-36 -top-44 h-[360px] w-[760px] -rotate-12 rounded-full border-[18px] border-[#ff6900]" />
                 <div className="pointer-events-none absolute -bottom-64 -right-36 h-[360px] w-[900px] rotate-[-12deg] rounded-full border-[24px] border-[#ff6900]" />
 
-                <header className="relative flex h-[165px] shrink-0 items-center justify-center">
+                <header className="relative grid h-[205px] shrink-0 grid-cols-[200px_1fr] gap-10">
                   <img
                     src="/images/IEADLOGIN.png"
                     alt="Igreja Evangélica Assembleia de Deus — Ministério Laulane"
-                    className="absolute left-5 top-5 h-24 w-auto bg-transparent object-contain mix-blend-multiply"
+                    className="absolute -left-8 -top-5 h-58 w-64 bg-transparent object-contain object-left-top mix-blend-multiply"
                   />
 
-                  <div className="w-full pl-60 pr-8 text-center">
+                  <div className="col-start-2 flex h-full flex-col items-center justify-start pt-2 text-center">
                     <div className="mb-2 flex items-center justify-center gap-3">
-                      <span className="h-1 w-24 bg-[#ff6900]" />
-                      <span className="rounded-full bg-[#08245e] px-7 py-2 text-[28px] font-extrabold uppercase text-white">
-                        Devocional do dia
+                      <span className="h-1 w-16 bg-[#ff6900]" />
+                      <span className="rounded-full bg-[#08245e] px-6 py-2 text-[22px] font-extrabold uppercase text-white">
+                        Devocional do Dia
                       </span>
-                      <span className="h-1 w-24 bg-[#ff6900]" />
+                      <span className="h-1 w-16 bg-[#ff6900]" />
                     </div>
 
-                    <h1 className="mx-auto max-w-[1250px] text-[54px] font-extrabold leading-[1.05]">
+                    <h1
+                      ref={titleRef}
+                      className="flex h-[80px] w-full shrink-0 items-center justify-center overflow-hidden px-3 text-[46px] font-extrabold leading-[1.05]"
+                    >
                       {devotional.title}
                     </h1>
 
-                    <p className="mt-2 text-[18px] font-semibold text-[#ff6900]">
+                    <p className="mt-1 text-[18px] font-semibold text-[#ff6900]">
                       {devotional.publishedAtText}
                     </p>
                   </div>
                 </header>
 
-                <section className="relative flex h-[100px] shrink-0 items-center justify-center rounded-[28px] border-[3px] border-[#ff7900] bg-[#fff0ce] px-12 text-center">
-                  <p className="text-[25px] font-bold italic leading-[1.12]">
+                <section className="relative flex h-[150px] shrink-0 items-center justify-center overflow-hidden rounded-[28px] border-[3px] border-[#ff7900] bg-[#fff0ce] px-8 py-4 text-center">
+                  <p
+                    ref={verseRef}
+                    className="max-h-full overflow-hidden text-[27px] font-bold italic leading-[1.12]"
+                  >
                     “{devotional.verse}”
                   </p>
                 </section>
 
-                <main className="relative grid min-h-0 flex-1 grid-cols-2 gap-8 overflow-hidden px-2 py-1">
-                  {reflectionColumns.map((paragraphs, columnIndex) => (
-                    <section
-                      key={columnIndex}
-                      className={`overflow-hidden ${reflectionFontSize} font-semibold leading-[1.12] ${
-                        columnIndex === 0
-                          ? "pr-5"
-                          : "border-l-[4px] border-[#ff7900] pl-9"
-                      }`}
-                    >
-                      <h2 className="sr-only">Reflexão</h2>
+                <main className="relative min-h-0 flex-1 overflow-hidden px-1 py-2">
+                  <section
+                    ref={reflectionRef}
+                    className="h-full overflow-hidden text-[25px] font-semibold leading-[1.18]"
+                  >
+                    <h2 className="sr-only">Reflexão</h2>
 
-                      {paragraphs.map((paragraph, index) => (
-                        <p key={index} className="mb-2">
-                          {paragraph}
-                        </p>
-                      ))}
-                    </section>
-                  ))}
+                    {reflectionParagraphs.map((paragraph, index) => (
+                      <p
+                        key={index}
+                        className="mb-2"
+                        style={{ textAlign: "justify" }}
+                      >
+                        {paragraph}
+                      </p>
+                    ))}
+                  </section>
                 </main>
 
-                <section className="relative flex h-[128px] shrink-0 items-center gap-6 overflow-hidden rounded-[34px] bg-[#08245e] px-7 py-3 text-white">
-                  <div className="flex h-[76px] shrink-0 items-center rounded-[24px] bg-[#ff7900] px-7 text-[27px] font-extrabold uppercase">
+                <section className="relative flex h-[170px] shrink-0 items-center gap-4 overflow-hidden rounded-[30px] bg-[#08245e] px-5 py-4 text-white">
+                  <div className="flex h-[88px] shrink-0 items-center rounded-[24px] bg-[#ff7900] px-6 text-[25px] font-extrabold uppercase">
                     <span aria-hidden="true" className="mr-3">
                       🙏
                     </span>
                     Oração
                   </div>
 
-                  <div className="h-[88px] w-1 shrink-0 bg-white" />
+                  <div className="h-[110px] w-1 shrink-0 bg-white" />
 
-                  <p className="min-w-0 flex-1 text-[17px] font-semibold leading-[1.12] text-white">
+                  <p
+                    ref={prayerRef}
+                    className="max-h-full min-w-0 flex-1 overflow-hidden text-[25px] font-semibold leading-[1.15] text-white"
+                    style={{ textAlign: "justify" }}
+                  >
                     {prayerText}
                   </p>
                 </section>
 
-                <footer className="relative flex h-[30px] shrink-0 items-center justify-center gap-6 text-[20px] font-extrabold uppercase">
-                  <span className="h-1 w-28 bg-[#ff7900]" />
-                  Igreja Evangélica Assembleia de Deus — Ministério Laulane
-                  <span className="h-1 w-28 bg-[#ff7900]" />
+                <footer className="relative flex h-[38px] shrink-0 items-center justify-center gap-4 text-center text-[16px] font-extrabold uppercase">
+                  <span className="h-1 w-16 shrink-0 bg-[#ff7900]" />
+                  <span>
+                    Igreja Evangélica Assembleia de Deus — Ministério Laulane
+                  </span>
+                  <span className="h-1 w-16 shrink-0 bg-[#ff7900]" />
                 </footer>
               </div>
             </div>
@@ -199,7 +232,7 @@ export function ExportDevotionalImage({ devotional }: Props) {
         </div>
 
         <p className="mt-2 text-xs text-slate-500">
-          Pré-visualização horizontal. Exportação em 1680 × 945 pixels.
+          Pré-visualização vertical 4:5. Exportação em 1080 × 1350 pixels.
         </p>
       </div>
     </div>
